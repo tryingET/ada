@@ -1,6 +1,6 @@
 // MIT License
 // Changing Ada by hand: pulling at her, sliders, colours, and taking it back. main.js decides what she makes of it.
-import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=656fd674ca";
+import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=9060ab528d";
 
 export const FACE = ["nose", "lips", "mouth", "bigeyes", "ears", "jaw", "chin", "cheekbones", "brows"]; // as in who.hpp
 const PULLED = ["smile", ...FACE];
@@ -42,7 +42,7 @@ export function chosen(moves, hand) {
   const long = Math.hypot(...hand) || 1;
   let best = -1, good = 0;
   moves.forEach((m, k) => {
-    if (m.far < 0.0006 || m.middle < 0.3) return;
+    if (m.far < 0.0006 || m.middle < 0.25) return;
     const flat = Math.hypot(m.x, m.y) || 1e-9, along = Math.abs(m.x * hand[0] + m.y * hand[1]) / flat / long;
     const score = m.middle * (0.65 + 0.35 * (m.out ? 0.7 : along));
     if (score > good) (good = score), (best = k);

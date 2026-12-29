@@ -1,7 +1,7 @@
 // MIT License
 // What Ada says when a hand has changed her. Written by hand: the small model never learned to feel its nose, and
 // makes things up. `more`: it got bigger, or older, or whatever the slider goes to on its right.
-import { FIRST } from "./looks.js?v=656fd674ca";
+import { FIRST } from "./looks.js?v=9060ab528d";
 
 const BOTH = {
   nose: {

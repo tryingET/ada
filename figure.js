@@ -1,13 +1,14 @@
 // MIT License
 // Everything one sees, in a worker: body.js says where she is, draw.js draws her roughly, paint.js paints her.
-import { Body, PULLS, WISHES } from "./body.js?v=656fd674ca";
-import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=656fd674ca";
-import { kept } from "./kept.js?v=656fd674ca";
-import { Painter } from "./paint.js?v=656fd674ca";
+import { Body, PULLS, WISHES } from "./body.js?v=9060ab528d";
+import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=9060ab528d";
+import { kept } from "./kept.js?v=9060ab528d";
+import { Painter } from "./paint.js?v=9060ab528d";
 
 const SIZES = [640, 512, 448, 384, 320, 256];
 const EVERY = 1000 / 31; // a film
-const say = (kind, more = {}) => postMessage({ kind, ...more });
+let page = self; // who asks: a page with this as its worker, or serve()
+const say = (kind, more = {}) => page.postMessage({ kind, ...more });
 const clock = () => performance.timeOrigin + performance.now(); // the same for page and worker
 
 let device, body, context, show, fit, drawer, painter, size, canvas;
@@ -139,18 +140,26 @@ async function pace(card, body) {
 
 // What a hand has hold of at x, y (0 to 1): for each thing it can change how far this spot goes for one unit of
 // it, to the right and down as parts of the picture's width, and in space. Null: nothing of her face.
+const ring = (n, r, less) => Array.from({ length: n }, (_, i) => [Math.cos((i * 2 * Math.PI) / n) * r, Math.sin((i * 2 * Math.PI) / n) * r, less]);
+const NEAR = [[0, 0, 1], ...ring(6, 0.016, 0.9), ...ring(10, 0.034, 0.7)]; // she sways, and fingers are thick
 async function grab({ x, y, id }) {
-  const rest = await drawer.spot(x, y).catch(() => null);
-  if (!rest) return say("grab", { id, moves: null });
-  const m = body.pulls(rest), [yaw, pitch] = [at[20], at[21]];
+  const rests = await drawer.spots(NEAR.map(([a, b]) => [x + a, y + b])).catch(() => []);
+  const [yaw, pitch] = [at[20], at[21]];
   const right = [Math.cos(yaw), 0, -Math.sin(yaw)], up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
   const back = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
   const wide = 2 * at[22], far = at[22] / TAN_HALF; // of what one sees, and its distance
-  const dot = (a, k) => a[0] * m[k * 3] + a[1] * m[k * 3 + 1] + a[2] * m[k * 3 + 2];
-  say("grab", { id, moves: Array.from({ length: PULLS }, (_, k) => {
-    const near = dot(back, k) / far; // what comes nearer grows away from the middle
-    return [dot(right, k) / wide + (x - 0.5) * near, -dot(up, k) / wide + (y - 0.5) * near, ...[1, 1 / wide].map((s) => s * Math.hypot(m[k * 3], m[k * 3 + 1], m[k * 3 + 2])), m[PULLS * 3 + k]];
-  }) });
+  let moves = null;
+  rests.forEach((rest, i) => {
+    if (!rest) return;
+    const m = body.pulls(rest), dot = (a, k) => a[0] * m[k * 3] + a[1] * m[k * 3 + 1] + a[2] * m[k * 3 + 2];
+    moves ??= Array(PULLS).fill([0, 0, 0, 0, 0]);
+    moves = moves.map((old, k) => {
+      const near = dot(back, k) / far; // what comes nearer grows away from the middle
+      const middle = m[PULLS * 3 + k] * NEAR[i][2], long = Math.hypot(m[k * 3], m[k * 3 + 1], m[k * 3 + 2]);
+      return middle > old[4] ? [dot(right, k) / wide + (x - 0.5) * near, -dot(up, k) / wide + (y - 0.5) * near, long, long / wide, middle] : old;
+    });
+  });
+  say("grab", { id, moves });
 }
 
 let learnt = false;
@@ -190,7 +199,7 @@ async function turn(time) {
   }
 }
 
-onmessage = ({ data }) => {
+const heard = ({ data }) => {
   if (data.wishes) goal = data.wishes;
   if (data.open) open(data.open).catch((e) => say("trouble", { why: String(e.message ?? e), card: !!e.card, over: true }));
   if (data.large && canvas) [canvas.width, canvas.height] = data.large;
@@ -200,3 +209,8 @@ onmessage = ({ data }) => {
   if (data.grab && drawer) grab(data.grab);
   if (data.listening !== undefined) listening = data.listening;
 };
+if (globalThis.WorkerGlobalScope) onmessage = heard;
+export function serve(port) {
+  page = port;
+  port.onmessage = heard;
+}

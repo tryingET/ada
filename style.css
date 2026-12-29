@@ -86,3 +86,12 @@ dialog button:hover { background: #1b3157; }
   #ideas button:hover { background: #fff; }
 }
 @media (max-width: 600px) { #stage { top: 52px; } #type { flex-direction: column-reverse; } #mic { justify-self: center; } }
+#full { display: none; }
+/* Inside a post on X. */
+.embed #start, .embed #about { display: none; }
+.embed header { padding: 12px 16px; }
+.embed #full { display: block; background: var(--deep); color: #fff; text-decoration: none; border-radius: 999px; padding: 8px 18px; font-weight: 600; }
+.embed #full:hover { background: #1b3157; }
+.embed #talk { padding: 40px 14px 12px; gap: 6px; }
+.embed #words { font-size: 20px; }
+.embed #hint { font-size: 15px; }

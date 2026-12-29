@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="embed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Ada</title>
+<meta name="description" content="She is not a video. She is a program in your browser: talk with her, pull at her nose, give her red hair.">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="Talk to Ada">
+<meta name="twitter:description" content="She is not a video. She is a program in your browser: talk with her, pull at her nose, give her red hair.">
+<meta name="twitter:image" content="https://tryinget.github.io/ada/post.png">
+<meta name="twitter:image:alt" content="A young woman with long brown hair in a denim shirt smiles at you. Beside her: Talk to Ada. She is not a video.">
+<meta name="twitter:player" content="https://tryinget.github.io/ada/embed">
+<meta name="twitter:player:width" content="640">
+<meta name="twitter:player:height" content="480">
+<meta property="og:title" content="Talk to Ada">
+<meta property="og:description" content="She is not a video. She is a program in your browser: talk with her, pull at her nose, give her red hair.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tryinget.github.io/ada/">
+<meta property="og:image" content="https://tryinget.github.io/ada/post.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<link rel="icon" href="icon.jpg">
+<link rel="stylesheet" href="style.css?v=9060ab528d">
+</head>
+<body>
+<main>
+  <div id="stage"><img id="still" src="still.jpg?v=9060ab528d" alt="Ada"><canvas id="ada" width="960" height="960" hidden></canvas></div>
+  <header>
+    <h1>Ada</h1>
+    <button id="about" class="quiet">How is this made?</button>
+    <a id="full" href="https://tryinget.github.io/ada/live/" target="_blank" rel="noopener">Talk with her</a>
+  </header>
+  <section id="talk">
+    <p id="words" aria-live="polite"></p>
+    <p id="state"></p>
+    <p id="help" hidden>Somebody to talk to, free and at any time: <b>116 123</b> or <b>0800 111 0 111</b> (Germany, TelefonSeelsorge), <b>116 111</b> (Germany, for children, not at night), <b>988</b> (USA), <b>116 123</b> (UK, Samaritans). Other countries: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
+    <progress id="part" max="1" value="0" hidden></progress>
+    <div id="start">
+      <button id="go" disabled>Talk to Ada</button>
+      <p id="price">Loads about 550 MB once. After that everything runs in this browser, and nothing you say leaves it.</p>
+    </div>
+    <form id="type" hidden>
+      <button type="button" id="mic" aria-pressed="true" title="Turn the microphone off">Microphone on</button>
+      <input id="line" autocomplete="off" maxlength="200" placeholder="or write to her" aria-label="Write to Ada">
+    </form>
+    <div id="ideas" hidden></div>
+    <p id="hint" hidden>Pull at her nose, her ears or her smile. Drag beside her face to turn her head.</p>
+    <button id="open" type="button" aria-expanded="false" aria-controls="change" hidden>Change her</button>
+    <div id="change" hidden></div>
+  </section>
+  <div id="label" hidden></div>
+</main>
+<dialog id="how">
+  <h2>How is this made?</h2>
+  <p>There is no film of Ada and no server that answers for her. A C++ program, compiled with <a href="https://github.com/rysana-os/ftlc">FTLC</a>, works out her body, her muscles and 100,000 pieces of hair, 30 times a second. Your graphics card draws them roughly. Then a small neural network paints over every picture as a camera would have seen it.</p>
+  <p>When you talk, <a href="https://huggingface.co/onnx-community/whisper-base">Whisper</a> writes down what you said. A <a href="https://huggingface.co/LiquidAI/LFM2.5-350M">small language model</a>, taught to be Ada, answers and decides what changes on her. <a href="https://huggingface.co/Supertone/supertonic-3">Supertonic</a> speaks, and <a href="https://github.com/georgevibing/raysynapse">RaySynapse</a>'s lip reader moves her mouth.</p>
+  <p>When you change her by hand, her body program tells which part of her face you hold and which way it can go. What she says about it was written beforehand.</p>
+  <p>All of it runs on your computer. What you say is not sent anywhere and is forgotten when you close the page. She hears you but cannot see you.</p>
+  <p>Her mind is small. She can be wrong, also about sums and facts, and some of her jokes are bad. Some subjects she leaves to people. Her face, voice and words are made by a computer; she is nobody.</p>
+  <p class="small">A research demo: free to try, not for commercial use. Improved using Qwen. More about the parts and their licences: <a href="licences.txt">licences.txt</a>. Made by <a href="https://github.com/tryingET/ada">tryingET</a>.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script type="module" src="main.js?v=9060ab528d"></script>
+</body>
+</html>

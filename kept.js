@@ -1,6 +1,6 @@
 // MIT License
 // Loads a file once and keeps it in the browser. A name that ends with .gz comes unpacked.
-import { VERSIONS } from "./versions.js?v=656fd674ca";
+import { VERSIONS } from "./versions.js?v=9060ab528d";
 
 const NAME = "ada-1";
 
@@ -8,7 +8,10 @@ export async function kept(url, tell = () => {}) {
   url = String(url);
   const plain = url.split("?")[0], version = VERSIONS[plain.split("/").pop()];
   if (version) url = `${plain}?v=${version}`;
-  const store = await globalThis.caches?.open(NAME).catch(() => null);
+  let store = null;
+  try {
+    store = await caches.open(NAME);
+  } catch {} // inside a post nothing can be kept
   const old = await store?.match(url).catch(() => null);
   if (old) {
     const all = await old.arrayBuffer();

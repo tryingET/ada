@@ -1,6 +1,6 @@
 // MIT License
 // Draws Ada roughly with WebGPU, and puts down for the painter what every pixel is about.
-import { PARTS } from "./body.js?v=656fd674ca";
+import { PARTS } from "./body.js?v=9060ab528d";
 
 export const TAN_HALF = Math.tan(0.31);
 const SKIN = 0, EYES = 1, TEETH = 2, CLOTHES = 3, HAIR = 5, GLASSES = 8;
@@ -295,17 +295,20 @@ export class Drawer {
     this.version = out.version;
   }
 
-  // What is seen at x, y (0 to 1): the spot at rest, or null for the wall, hair and clothes.
-  async spot(x, y) {
-    const n = this.size * 2, back = this.device.createBuffer({ size: 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-    const origin = [x, y].map((v) => Math.min(n - 1, Math.max(0, Math.floor(v * n)))), encoder = this.device.createCommandEncoder();
-    [1, 2].forEach((t, i) => encoder.copyTextureToBuffer({ texture: this.targets[t], origin }, { buffer: back, offset: i * 256 }, [1, 1]));
+  // What is seen at some places x, y (0 to 1): the spot at rest, or null for the wall, hair and clothes.
+  async spots(places) {
+    const n = this.size * 2, back = this.device.createBuffer({ size: places.length * 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const encoder = this.device.createCommandEncoder();
+    places.forEach((place, j) => {
+      const origin = place.map((v) => Math.min(n - 1, Math.max(0, Math.floor(v * n))));
+      [1, 2].forEach((t, i) => encoder.copyTextureToBuffer({ texture: this.targets[t], origin }, { buffer: back, offset: j * 512 + i * 256 }, [1, 1]));
+    });
     this.device.queue.submit([encoder.finish()]);
     await back.mapAsync(GPUMapMode.READ);
     const h = new Uint16Array(back.getMappedRange().slice(0));
     back.destroy();
     const f = (v) => (v & 32768 ? -1 : 1) * ((v >> 10) & 31 ? 2 ** (((v >> 10) & 31) - 15) * (1 + (v & 1023) / 1024) : 2 ** -14 * ((v & 1023) / 1024));
-    return [SKIN, EYES, TEETH, GLASSES].includes(Math.round(f(h[3])) - 1) ? [0, 1, 2].map((k) => f(h[128 + k])) : null;
+    return places.map((_, j) => ([SKIN, EYES, TEETH, GLASSES].includes(Math.round(f(h[j * 256 + 3])) - 1) ? [0, 1, 2].map((k) => f(h[j * 256 + 128 + k])) : null));
   }
 
   // `out` is what Body.step() answered for the wishes `w`, whose pictures have to be ready.

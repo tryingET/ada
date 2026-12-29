@@ -1,16 +1,29 @@
 // MIT License
 // The page: who does what when. What one sees is figure.js, what she hears and thinks mind.js, what she says voice.js.
-import { careful, INSTEAD, sayable } from "./care.js?v=656fd674ca";
-import { listen } from "./ears.js?v=656fd674ca";
-import { Hands } from "./hands.js?v=656fd674ca";
-import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=656fd674ca";
-import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=656fd674ca";
+import { careful, INSTEAD, sayable } from "./care.js?v=9060ab528d";
+import { listen } from "./ears.js?v=9060ab528d";
+import { Hands } from "./hands.js?v=9060ab528d";
+import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=9060ab528d";
+import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=9060ab528d";
 
 const $ = (id) => document.getElementById(id);
 const base = new URL(".", import.meta.url).href;
-const own = (name) => new Worker(new URL(name, base), { type: "module" });
+// Inside a post the page belongs to nobody and may start no worker from an address, so a few words in a blob load it.
+const own = (name) => {
+  const words = `const early = [];
+onmessage = (e) => early.push(e);
+import(${JSON.stringify(new URL(name, base).href)}).then(() => early.forEach((e) => onmessage(e)), (e) => postMessage({ kind: "trouble", why: String(e), over: true }));`;
+  return new Worker(URL.createObjectURL(new Blob([words], { type: "text/javascript" })));
+};
+// In the strictest frames a worker gets no graphics card, but the page does.
+function near(name) {
+  const { port1, port2 } = new MessageChannel();
+  import(new URL(name, base).href).then((m) => m.serve(port2), (e) => port2.postMessage({ kind: "trouble", why: String(e), over: true }));
+  return port1;
+}
 const clock = () => performance.timeOrigin + performance.now();
 const ask = new URLSearchParams(location.search);
+const small = document.documentElement.classList.contains("embed"); // inside a post: hands, but no talking
 const IDEAS = ["Tell me a joke", "Are you real?", "Make your nose bigger", "Zieh einen roten Anzug an"];
 const KEPT = 8; // messages
 const QUIET = "Listening. Say something, in English or German.";
@@ -21,7 +34,9 @@ self.ada = { get now() { return now; }, get past() { return past; }, times: [] }
 ada.wear = (change) => ((now = wear(now, change)), look());
 ada.snap = () => new Promise((r) => ((ada.snapped = r), figure.postMessage({ snap: true })));
 
-const figure = own("figure.js?v=656fd674ca");
+const figure = self.origin === "null" ? near("figure.js?v=9060ab528d") : own("figure.js?v=9060ab528d");
+ada.worker = figure;
+figure.onerror = (e) => figure.onmessage({ data: { kind: "trouble", why: e.message || "her body did not load", over: true } });
 const look = () => figure.postMessage({ wishes: wishes(now) });
 
 function state(text, wrong = false) {
@@ -45,6 +60,7 @@ figure.onmessage = ({ data }) => {
     $("part").hidden = true;
     state("");
     $("go").disabled = false;
+    if (small) $("start").hidden = true;
     handle();
     if (ask.has("talk")) $("go").click();
   }
@@ -248,7 +264,7 @@ async function begin() {
   $("start").hidden = true;
   $("part").hidden = false;
   felt = null;
-  mind = own("mind.js?v=656fd674ca"), voice = own("voice.js?v=656fd674ca");
+  mind = own("mind.js?v=9060ab528d"), voice = own("voice.js?v=9060ab528d");
   const got = { mind: 0, voice: 0 }, here = { mind: false, voice: false };
   await new Promise((ready, not) => {
     for (const [name, worker] of [["mind", mind], ["voice", voice]]) {
