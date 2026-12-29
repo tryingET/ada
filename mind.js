@@ -2,7 +2,7 @@
 // Ears and mind, in a worker: what was said becomes words (Whisper), and words an answer (a small model that was
 // taught to be Ada, see training/teach.py).
 import { AutoModelForCausalLM, AutoTokenizer, env, pipeline, Tensor, TextStreamer } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js";
-import { kept } from "./kept.js";
+import { kept } from "./kept.js?v=11fbe06dcb";
 
 const EARS = "onnx-community/whisper-base", MIND = "onnx-community/LFM2.5-350M-ONNX";
 const EARS_AT = "27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c", MIND_AT = "7dd4999565b0342c381ba90a3d8fc467d6df19c4";
@@ -19,7 +19,7 @@ async function open({ base }) {
   // What Ada has learned replaces parts of the published model while it is loaded.
   const store = await globalThis.caches?.open("ada-models-1").catch(() => null);
   const learned = (async () => {
-    const list = await (await fetch(new URL("mind.json", base))).json();
+    const list = await (await fetch(new URL("mind.json?v=11fbe06dcb", base))).json();
     const parts = await Promise.all(list.files.map((f, i) => kept(new URL(f, base), (n) => { got[`learned ${i}`] = n; progress_callback({}); })));
     return { list, bytes: new Uint8Array(await new Blob(parts).arrayBuffer()) };
   })();

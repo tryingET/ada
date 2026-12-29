@@ -1,9 +1,9 @@
 // MIT License
 // Everything one sees, in a worker: body.js says where she is, draw.js draws her roughly, paint.js paints her.
-import { Body } from "./body.js";
-import { CHANNELS, Drawer } from "./draw.js";
-import { kept } from "./kept.js";
-import { Painter } from "./paint.js";
+import { Body, PULLS, WISHES } from "./body.js?v=11fbe06dcb";
+import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=11fbe06dcb";
+import { kept } from "./kept.js?v=11fbe06dcb";
+import { Painter } from "./paint.js?v=11fbe06dcb";
 
 const SIZES = [640, 512, 448, 384, 320, 256];
 const EVERY = 1000 / 31; // a film
@@ -92,7 +92,7 @@ async function open({ canvas: c, base, most }) {
 
 // The shape of the mouth at this moment, and how much she speaks.
 function mouth(w, now) {
-  w.fill(0, 24);
+  w.fill(0, 24, 40);
   if (!spoken) return;
   const t = (now - spoken.at) / 20, n = spoken.shapes.length / 15;
   if (t > n + 8) return void (spoken = null);
@@ -110,6 +110,7 @@ function frame(now, fresh = false) {
 }
 
 const SLOW = [1, 2, 3, 5, 6, 7]; // colours change before one's eyes
+const QUICK = [11, ...Array.from({ length: WISHES - 40 }, (_, k) => 40 + k)]; // her face follows the hand
 async function dress() {
   const next = goal;
   wanted = next;
@@ -118,6 +119,7 @@ async function dress() {
   const old = at;
   at = next.slice();
   for (const i of SLOW) if (i < 4 || (next[4] === old[4] && old[5] >= 0 && next[5] >= 0)) at[i] = old[i];
+  for (const i of QUICK) at[i] = old[i];
 }
 
 // How long the card needs, and whether another size suits it better.
@@ -135,6 +137,23 @@ async function pace(card, body) {
   await drawer.ready(wanted);
 }
 
+// What a hand has hold of at x, y (0 to 1): for each thing it can change how far this spot goes for one unit of
+// it, to the right and down as parts of the picture's width, and in space. Null: nothing of her face.
+async function grab({ x, y, id }) {
+  const rest = await drawer.spot(x, y).catch(() => null);
+  if (!rest) return say("grab", { id, moves: null });
+  const m = body.pulls(rest), [yaw, pitch] = [at[20], at[21]];
+  const right = [Math.cos(yaw), 0, -Math.sin(yaw)], up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
+  const back = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+  const wide = 2 * at[22], far = at[22] / TAN_HALF; // of what one sees, and its distance
+  const dot = (a, k) => a[0] * m[k * 3] + a[1] * m[k * 3 + 1] + a[2] * m[k * 3 + 2];
+  say("grab", { id, moves: Array.from({ length: PULLS }, (_, k) => {
+    const near = dot(back, k) / far; // what comes nearer grows away from the middle
+    return [dot(right, k) / wide + (x - 0.5) * near, -dot(up, k) / wide + (y - 0.5) * near, ...[1, 1 / wide].map((s) => s * Math.hypot(m[k * 3], m[k * 3 + 1], m[k * 3 + 2]))];
+  }) });
+}
+
+let learnt = false;
 async function turn(time) {
   requestAnimationFrame(turn);
   if (busy > 1 || changing || time - last < EVERY - 6) return;
@@ -142,6 +161,7 @@ async function turn(time) {
   last = time;
   if (goal !== wanted) dress();
   for (const i of SLOW) at[i] += (wanted[i] - at[i]) * Math.min(1, passed * 5);
+  for (const i of QUICK) at[i] += (wanted[i] - at[i]) * Math.min(1, passed * 14);
   mouth(at, now);
   at[23] += ((spoken ? mood : 0) - at[23]) * Math.min(1, passed * 6);
   const near = Math.min(1, passed * 4); // she listens and thinks with her head
@@ -154,6 +174,7 @@ async function turn(time) {
   try {
     const began = performance.now();
     frame(time / 1000);
+    if (!learnt) learnt = body.pulls();
     if (snap) say("snap", { picture: await canvas.convertToBlob() }), (snap = false);
     const given = performance.now();
     await device.queue.onSubmittedWorkDone(); // meanwhile the body of the next picture can be worked out
@@ -176,5 +197,6 @@ onmessage = ({ data }) => {
   if (data.spoken) spoken = data.spoken, mood = data.mood;
   if (data.hush) spoken = null;
   if (data.snap) snap = true;
+  if (data.grab && drawer) grab(data.grab);
   if (data.listening !== undefined) listening = data.listening;
 };

@@ -1,10 +1,11 @@
 // MIT License
 // Draws Ada roughly with WebGPU, and puts down for the painter what every pixel is about.
-import { PARTS } from "./body.js";
+import { PARTS } from "./body.js?v=11fbe06dcb";
 
+export const TAN_HALF = Math.tan(0.31);
 const SKIN = 0, EYES = 1, TEETH = 2, CLOTHES = 3, HAIR = 5, GLASSES = 8;
 export const CHANNELS = 22;
-const TAN = Math.tan(0.31); // of half the field of view
+const TAN = TAN_HALF; // of half the field of view
 
 const COMMON = /* wgsl */ `
 struct Scene {
@@ -215,7 +216,7 @@ export class Drawer {
     this.sampler = device.createSampler({ magFilter: "linear", minFilter: "linear", mipmapFilter: "linear", addressModeU: "repeat", addressModeV: "repeat", maxAnisotropy: 4 });
     this.scene = device.createBuffer({ size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.scenes = [this.surface, this.strands].map((p) => device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.scene } }] }));
-    const texture = (format) => device.createTexture({ size: [size * 2, size * 2], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+    const texture = (format) => device.createTexture({ size: [size * 2, size * 2], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.targets = ["rgba8unorm", "rgba16float", "rgba16float"].map(texture);
     this.depth = texture("depth32float");
     this.about = device.createBuffer({ size: CHANNELS * size * size * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
@@ -292,6 +293,19 @@ export class Drawer {
       return { own, count: h.few, drawn: this.group(this.strands, [own[0], on.own[1], on.own[2], on.own[3], own[1], own[2]]) };
     });
     this.version = out.version;
+  }
+
+  // What is seen at x, y (0 to 1): the spot at rest, or null for the wall, hair and clothes.
+  async spot(x, y) {
+    const n = this.size * 2, back = this.device.createBuffer({ size: 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const origin = [x, y].map((v) => Math.min(n - 1, Math.max(0, Math.floor(v * n)))), encoder = this.device.createCommandEncoder();
+    [1, 2].forEach((t, i) => encoder.copyTextureToBuffer({ texture: this.targets[t], origin }, { buffer: back, offset: i * 256 }, [1, 1]));
+    this.device.queue.submit([encoder.finish()]);
+    await back.mapAsync(GPUMapMode.READ);
+    const h = new Uint16Array(back.getMappedRange().slice(0));
+    back.destroy();
+    const f = (v) => (v & 32768 ? -1 : 1) * ((v >> 10) & 31 ? 2 ** (((v >> 10) & 31) - 15) * (1 + (v & 1023) / 1024) : 2 ** -14 * ((v & 1023) / 1024));
+    return [SKIN, EYES, TEETH, GLASSES].includes(Math.round(f(h[3])) - 1) ? [0, 1, 2].map((k) => f(h[128 + k])) : null;
   }
 
   // `out` is what Body.step() answered for the wishes `w`, whose pictures have to be ready.

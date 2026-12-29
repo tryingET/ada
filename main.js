@@ -1,15 +1,17 @@
 // MIT License
 // The page: who does what when. What one sees is figure.js, what she hears and thinks mind.js, what she says voice.js.
-import { careful, INSTEAD, sayable } from "./care.js";
-import { listen } from "./ears.js";
-import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js";
+import { careful, INSTEAD, sayable } from "./care.js?v=11fbe06dcb";
+import { listen } from "./ears.js?v=11fbe06dcb";
+import { Hands } from "./hands.js?v=11fbe06dcb";
+import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=11fbe06dcb";
+import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=11fbe06dcb";
 
 const $ = (id) => document.getElementById(id);
 const base = new URL(".", import.meta.url).href;
 const own = (name) => new Worker(new URL(name, base), { type: "module" });
 const clock = () => performance.timeOrigin + performance.now();
 const ask = new URLSearchParams(location.search);
-const IDEAS = ["Make your hair red", "Tell me a joke", "Are you real?", "Zieh einen Anzug an", "Become seventy", "Kurze blaue Haare, bitte"];
+const IDEAS = ["Tell me a joke", "Are you real?", "Make your nose bigger", "Zieh einen roten Anzug an"];
 const KEPT = 8; // messages
 const QUIET = "Listening. Say something, in English or German.";
 
@@ -19,7 +21,7 @@ self.ada = { get now() { return now; }, get past() { return past; }, times: [] }
 ada.wear = (change) => ((now = wear(now, change)), look());
 ada.snap = () => new Promise((r) => ((ada.snapped = r), figure.postMessage({ snap: true })));
 
-const figure = own("figure.js");
+const figure = own("figure.js?v=11fbe06dcb");
 const look = () => figure.postMessage({ wishes: wishes(now) });
 
 function state(text, wrong = false) {
@@ -43,9 +45,11 @@ figure.onmessage = ({ data }) => {
     $("part").hidden = true;
     state("");
     $("go").disabled = false;
+    handle();
     if (ask.has("talk")) $("go").click();
   }
   if (data.kind === "pace") ada.pace = data;
+  if (data.kind === "grab") grabbed.get(data.id)?.(data.moves), grabbed.delete(data.id);
   if (data.kind === "snap") ada.snapped(data.picture);
   if (data.kind === "trouble") {
     ada.trouble = data.why;
@@ -62,6 +66,45 @@ if (canvas.transferControlToOffscreen && self.Worker) {
   figure.postMessage({ open: { canvas: off, base, most: +ask.get("size") || 0 } }, [off]);
   large();
   addEventListener("resize", large);
+}
+
+// ---- what hands do to her
+
+let hands = null, felt = null, feels = 0, grabs = 0;
+const grabbed = new Map();
+function handle() {
+  $("change").hidden = $("open").hidden = $("hint").hidden = false;
+  hands = ada.hands = new Hands({
+    canvas, panel: $("change"), label: $("label"),
+    get: () => now,
+    set(change, whole) {
+      const next = whole ? { ...change } : wear(now, change);
+      if ("smile" in change) delete next.face; // the hand is stronger than a face for a moment
+      if ("turned" in change) delete next.look;
+      now = next;
+      look();
+    },
+    grab: (x, y) => new Promise((r) => (grabbed.set(++grabs, r), figure.postMessage({ grab: { x, y, id: grabs } }))),
+    done(before, after, how) { // she waits until the hand is still, and until nobody speaks
+      felt = { before: felt?.before ?? before, how };
+      clearTimeout(feels);
+      feels = setTimeout(feel, 600);
+    },
+  });
+}
+function feel() {
+  if (!felt) return;
+  if (thinking || waiting || playing || ears?.hearing) return void (feels = setTimeout(feel, 300));
+  const { before, how } = felt, german = wasGerman, got = remark(before, now, how, german);
+  felt = null;
+  if (!got) return;
+  ada.remark = got;
+  $("hint").hidden = true;
+  if (!ada.ready) return void ($("words").textContent = got.words); // she has no voice yet
+  hush();
+  if (ears) ears.deaf = true;
+  past.push({ role: "user", content: deed(got.about, german) }, { role: "assistant", content: `[${got.mood}] ${got.words}` });
+  for (const s of got.words.match(/[^.!?]+[.!?]+/g) ?? [got.words]) say(s.trim(), got.mood);
 }
 
 // ---- what she says
@@ -135,6 +178,19 @@ function said(text, german = isGerman(text)) {
     for (const s of own.words.match(/[^.!?]+[.!?]+/g)) say(s.trim(), own.mood);
     return;
   }
+  const face = askedForFace(text, now), back = askedToUndo(text);
+  if (face || back) { // she does it at once and says what she makes of it
+    thinking = false, stopped = true;
+    if (german !== wasGerman) past = [];
+    wasGerman = german;
+    const before = now;
+    if (back ? hands.step(-1) : (hands.set(face), hands.versions.keep(now))) {
+      if (!back) hands.show(), (felt = { before, how: "" });
+      clearTimeout(feels);
+      return feel();
+    }
+    return say(back ? ["There is nothing left to take back.", "Da gibt es nichts mehr zurückzunehmen."][+german] : ["That is as far as it goes.", "Mehr geht da nicht."][+german], "calm");
+  }
   stopped = false, lost = false;
   if (german !== wasGerman) past = []; // the small model goes on in the language it reads most of
   wasGerman = german;
@@ -155,7 +211,7 @@ function thought({ whole, over }) {
   }
   if (!dressed) {
     dressed = true;
-    if (Object.keys(got.change).length) (now = wear(now, got.change)), look(), clearTimeout(relax);
+    if (Object.keys(got.change).length) (now = wear(now, complete(got.change, past.at(-1)?.content ?? ""))), look(), clearTimeout(relax), hands.versions.keep(now), hands.show();
   }
   const { words, mood } = got;
   if (!spokenTo) {
@@ -191,7 +247,8 @@ async function begin() {
   }
   $("start").hidden = true;
   $("part").hidden = false;
-  mind = own("mind.js"), voice = own("voice.js");
+  felt = null;
+  mind = own("mind.js?v=11fbe06dcb"), voice = own("voice.js?v=11fbe06dcb");
   const got = { mind: 0, voice: 0 }, here = { mind: false, voice: false };
   await new Promise((ready, not) => {
     for (const [name, worker] of [["mind", mind], ["voice", voice]]) {
@@ -266,4 +323,5 @@ for (const idea of IDEAS) {
   b.onclick = () => ((ada.asked = clock()), said(idea));
   $("ideas").append(b);
 }
+$("open").onclick = () => $("open").setAttribute("aria-expanded", $("change").classList.toggle("open"));
 $("about").onclick = () => $("how").showModal();

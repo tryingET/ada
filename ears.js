@@ -77,6 +77,7 @@ export async function listen({ said, begins }) {
   context.createMediaStreamSource(stream).connect(node);
   const ears = {
     deaf: false,
+    hearing: false, // somebody is in the middle of a sentence
     close() {
       for (const t of stream.getTracks()) t.stop();
       context.close();
@@ -84,10 +85,10 @@ export async function listen({ said, begins }) {
   };
   let speaking = false;
   node.port.onmessage = ({ data }) => {
-    if (ears.deaf) return void (cutter.clear(), (speaking = false));
+    if (ears.deaf) return void (cutter.clear(), (ears.hearing = speaking = false));
     const whole = cutter.hear(Float32Array.from(data));
     if (!speaking && cutter.said.length) begins();
-    speaking = cutter.said.length > 0;
+    ears.hearing = speaking = cutter.said.length > 0;
     if (whole) said(whole);
   };
   return ears;
