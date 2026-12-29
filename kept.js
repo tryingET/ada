@@ -1,6 +1,6 @@
 // MIT License
 // Loads a file once and keeps it in the browser. A name that ends with .gz comes unpacked.
-import { VERSIONS } from "./versions.js?v=11fbe06dcb";
+import { VERSIONS } from "./versions.js?v=656fd674ca";
 
 const NAME = "ada-1";
 

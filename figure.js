@@ -1,9 +1,9 @@
 // MIT License
 // Everything one sees, in a worker: body.js says where she is, draw.js draws her roughly, paint.js paints her.
-import { Body, PULLS, WISHES } from "./body.js?v=11fbe06dcb";
-import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=11fbe06dcb";
-import { kept } from "./kept.js?v=11fbe06dcb";
-import { Painter } from "./paint.js?v=11fbe06dcb";
+import { Body, PULLS, WISHES } from "./body.js?v=656fd674ca";
+import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=656fd674ca";
+import { kept } from "./kept.js?v=656fd674ca";
+import { Painter } from "./paint.js?v=656fd674ca";
 
 const SIZES = [640, 512, 448, 384, 320, 256];
 const EVERY = 1000 / 31; // a film
@@ -149,7 +149,7 @@ async function grab({ x, y, id }) {
   const dot = (a, k) => a[0] * m[k * 3] + a[1] * m[k * 3 + 1] + a[2] * m[k * 3 + 2];
   say("grab", { id, moves: Array.from({ length: PULLS }, (_, k) => {
     const near = dot(back, k) / far; // what comes nearer grows away from the middle
-    return [dot(right, k) / wide + (x - 0.5) * near, -dot(up, k) / wide + (y - 0.5) * near, ...[1, 1 / wide].map((s) => s * Math.hypot(m[k * 3], m[k * 3 + 1], m[k * 3 + 2]))];
+    return [dot(right, k) / wide + (x - 0.5) * near, -dot(up, k) / wide + (y - 0.5) * near, ...[1, 1 / wide].map((s) => s * Math.hypot(m[k * 3], m[k * 3 + 1], m[k * 3 + 2])), m[PULLS * 3 + k]];
   }) });
 }
 

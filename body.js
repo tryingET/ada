@@ -1,6 +1,6 @@
 // MIT License
 // Ada's body: the C++ program from body.cpp and the file it reads.
-import { Wasi } from "./wasi.js?v=11fbe06dcb";
+import { Wasi } from "./wasi.js?v=656fd674ca";
 
 export const WISHES = 49;
 export const PULLS = 10; // what a hand can change: her smile, then the last nine wishes
@@ -43,7 +43,7 @@ export class Body {
   pulls(spot) {
     if (!spot) return !!this.wasm.ada_learn();
     const at = Number(this.wasm.ada_pulls(...spot));
-    return new Float32Array(this.memory.buffer, at, PULLS * 3).slice();
+    return new Float32Array(this.memory.buffer, at, PULLS * 4).slice();
   }
   bytes(at, n) {
     return new Uint8Array(this.memory.buffer, at, n);

@@ -1,10 +1,10 @@
 // MIT License
 // The page: who does what when. What one sees is figure.js, what she hears and thinks mind.js, what she says voice.js.
-import { careful, INSTEAD, sayable } from "./care.js?v=11fbe06dcb";
-import { listen } from "./ears.js?v=11fbe06dcb";
-import { Hands } from "./hands.js?v=11fbe06dcb";
-import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=11fbe06dcb";
-import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=11fbe06dcb";
+import { careful, INSTEAD, sayable } from "./care.js?v=656fd674ca";
+import { listen } from "./ears.js?v=656fd674ca";
+import { Hands } from "./hands.js?v=656fd674ca";
+import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=656fd674ca";
+import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=656fd674ca";
 
 const $ = (id) => document.getElementById(id);
 const base = new URL(".", import.meta.url).href;
@@ -21,7 +21,7 @@ self.ada = { get now() { return now; }, get past() { return past; }, times: [] }
 ada.wear = (change) => ((now = wear(now, change)), look());
 ada.snap = () => new Promise((r) => ((ada.snapped = r), figure.postMessage({ snap: true })));
 
-const figure = own("figure.js?v=11fbe06dcb");
+const figure = own("figure.js?v=656fd674ca");
 const look = () => figure.postMessage({ wishes: wishes(now) });
 
 function state(text, wrong = false) {
@@ -248,7 +248,7 @@ async function begin() {
   $("start").hidden = true;
   $("part").hidden = false;
   felt = null;
-  mind = own("mind.js?v=11fbe06dcb"), voice = own("voice.js?v=11fbe06dcb");
+  mind = own("mind.js?v=656fd674ca"), voice = own("voice.js?v=656fd674ca");
   const got = { mind: 0, voice: 0 }, here = { mind: false, voice: false };
   await new Promise((ready, not) => {
     for (const [name, worker] of [["mind", mind], ["voice", voice]]) {

@@ -1,6 +1,6 @@
 // MIT License
 // Changing Ada by hand: pulling at her, sliders, colours, and taking it back. main.js decides what she makes of it.
-import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=11fbe06dcb";
+import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=656fd674ca";
 
 export const FACE = ["nose", "lips", "mouth", "bigeyes", "ears", "jaw", "chin", "cheekbones", "brows"]; // as in who.hpp
 const PULLED = ["smile", ...FACE];
@@ -35,15 +35,16 @@ export class Versions {
   }
 }
 
-// Which of the things that move this spot goes with the hand. `moves`: x, y in points, the way in space, whether it is towards us, for one
-// unit of each; `hand`: how far it has come.
+// Which of the things that move this spot goes with the hand: the one that is held nearest its middle, and rather one
+// that can go the hand's way. `moves`: x, y in points, the way in space, whether it is towards us, for one unit of
+// each, and how near its middle the spot is, 0 to 1; `hand`: how far it has come.
 export function chosen(moves, hand) {
-  const most = Math.max(...moves.map((m) => m.far)), long = Math.hypot(...hand);
-  if (most < 0.0012) return -1;
+  const long = Math.hypot(...hand) || 1;
   let best = -1, good = 0;
   moves.forEach((m, k) => {
-    const flat = Math.hypot(m.x, m.y) || 1e-9, with_ = Math.abs(m.x * hand[0] + m.y * hand[1]) / flat / long;
-    const score = m.far < most * 0.25 ? 0 : (m.far / most) * (0.5 + (m.out ? 0.5 : with_));
+    if (m.far < 0.0006 || m.middle < 0.3) return;
+    const flat = Math.hypot(m.x, m.y) || 1e-9, along = Math.abs(m.x * hand[0] + m.y * hand[1]) / flat / long;
+    const score = m.middle * (0.65 + 0.35 * (m.out ? 0.7 : along));
     if (score > good) (good = score), (best = k);
   });
   return best;
@@ -70,7 +71,7 @@ export class Hands {
       canvas.classList.add("held");
       const got = await grab((e.clientX - box.x) / box.width, (e.clientY - box.y) / box.height);
       if (hold !== mine && !mine.over) return;
-      mine.moves = got?.map((m) => ({ x: m[0] * box.width, y: m[1] * box.width, far: m[2], out: Math.hypot(m[0], m[1]) < 0.5 * m[3] })) ?? [];
+      mine.moves = got?.map((m) => ({ x: m[0] * box.width, y: m[1] * box.width, far: m[2], out: Math.hypot(m[0], m[1]) < 0.5 * m[3], middle: m[4] })) ?? [];
       if (!mine.over) this.follow(mine, box);
     });
     canvas.addEventListener("pointermove", (e) => {
