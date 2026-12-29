@@ -1,6 +1,6 @@
 // MIT License
 // Ada's body: the C++ program from body.cpp and the file it reads.
-import { Wasi } from "./wasi.js?v=9060ab528d";
+import { Wasi } from "./wasi.js?v=84c05f6cab";
 
 export const WISHES = 49;
 export const PULLS = 10; // what a hand can change: her smile, then the last nine wishes

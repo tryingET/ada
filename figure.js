@@ -1,9 +1,9 @@
 // MIT License
 // Everything one sees, in a worker: body.js says where she is, draw.js draws her roughly, paint.js paints her.
-import { Body, PULLS, WISHES } from "./body.js?v=9060ab528d";
-import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=9060ab528d";
-import { kept } from "./kept.js?v=9060ab528d";
-import { Painter } from "./paint.js?v=9060ab528d";
+import { Body, PULLS, WISHES } from "./body.js?v=84c05f6cab";
+import { CHANNELS, Drawer, TAN_HALF } from "./draw.js?v=84c05f6cab";
+import { kept } from "./kept.js?v=84c05f6cab";
+import { Painter } from "./paint.js?v=84c05f6cab";
 
 const SIZES = [640, 512, 448, 384, 320, 256];
 const EVERY = 1000 / 31; // a film

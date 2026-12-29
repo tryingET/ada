@@ -1,6 +1,6 @@
 // MIT License
 // Changing Ada by hand: pulling at her, sliders, colours, and taking it back. main.js decides what she makes of it.
-import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=9060ab528d";
+import { CLOTH_COLOURS, FIRST, HAIR_COLOURS } from "./looks.js?v=84c05f6cab";
 
 export const FACE = ["nose", "lips", "mouth", "bigeyes", "ears", "jaw", "chin", "cheekbones", "brows"]; // as in who.hpp
 const PULLED = ["smile", ...FACE];
@@ -180,7 +180,8 @@ export class Hands {
     this.back = make("button", { type: "button", textContent: "Undo", title: "Ctrl+Z", onclick: () => this.step(-1) });
     this.again = make("button", { type: "button", textContent: "Redo", title: "Ctrl+Shift+Z", onclick: () => this.step(1) });
     this.first = make("button", { type: "button", textContent: "Start again", onclick: () => this.reset() });
-    this.panel.append(sliders, make("div", { className: "steps" }, this.back, this.again, this.first));
+    this.panel.prepend(make("div", { className: "steps" }, this.back, this.again, this.first));
+    this.panel.append(sliders);
     this.show();
   }
   show() {

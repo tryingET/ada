@@ -1,8 +1,8 @@
 // MIT License
 // Her voice and what her mouth does with it, in a worker: Supertonic 3 makes the sound, RaySynapse reads the lips.
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.mjs";
-import { kept } from "./kept.js?v=9060ab528d";
-import { Wasi } from "./wasi.js?v=9060ab528d";
+import { kept } from "./kept.js?v=84c05f6cab";
+import { Wasi } from "./wasi.js?v=84c05f6cab";
 
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 ort.env.wasm.numThreads = 1;

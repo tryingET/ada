@@ -1,10 +1,10 @@
 // MIT License
 // The page: who does what when. What one sees is figure.js, what she hears and thinks mind.js, what she says voice.js.
-import { careful, INSTEAD, sayable } from "./care.js?v=9060ab528d";
-import { listen } from "./ears.js?v=9060ab528d";
-import { Hands } from "./hands.js?v=9060ab528d";
-import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=9060ab528d";
-import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=9060ab528d";
+import { careful, INSTEAD, sayable } from "./care.js?v=84c05f6cab";
+import { listen } from "./ears.js?v=84c05f6cab";
+import { Hands } from "./hands.js?v=84c05f6cab";
+import { FIRST, heardFrom, isGerman, MOODS, told, wear, wishes } from "./looks.js?v=84c05f6cab";
+import { askedForFace, askedToUndo, complete, deed, remark } from "./touch.js?v=84c05f6cab";
 
 const $ = (id) => document.getElementById(id);
 const base = new URL(".", import.meta.url).href;
@@ -34,7 +34,7 @@ self.ada = { get now() { return now; }, get past() { return past; }, times: [] }
 ada.wear = (change) => ((now = wear(now, change)), look());
 ada.snap = () => new Promise((r) => ((ada.snapped = r), figure.postMessage({ snap: true })));
 
-const figure = self.origin === "null" ? near("figure.js?v=9060ab528d") : own("figure.js?v=9060ab528d");
+const figure = self.origin === "null" ? near("figure.js?v=84c05f6cab") : own("figure.js?v=84c05f6cab");
 ada.worker = figure;
 figure.onerror = (e) => figure.onmessage({ data: { kind: "trouble", why: e.message || "her body did not load", over: true } });
 const look = () => figure.postMessage({ wishes: wishes(now) });
@@ -115,6 +115,7 @@ function feel() {
   felt = null;
   if (!got) return;
   ada.remark = got;
+  $("talk").classList.add("begun");
   $("hint").hidden = true;
   if (!ada.ready) return void ($("words").textContent = got.words); // she has no voice yet
   hush();
@@ -179,6 +180,7 @@ let stopped = false, lost = false; // the answer comes from us; the model said w
 let spokenTo = 0, dressed = false, wasGerman = navigator.language.startsWith("de");
 
 function said(text, german = isGerman(text)) {
+  $("talk").classList.add("begun");
   hush();
   if (ears) ears.deaf = true;
   thinking = true;
@@ -264,7 +266,7 @@ async function begin() {
   $("start").hidden = true;
   $("part").hidden = false;
   felt = null;
-  mind = own("mind.js?v=9060ab528d"), voice = own("voice.js?v=9060ab528d");
+  mind = own("mind.js?v=84c05f6cab"), voice = own("voice.js?v=84c05f6cab");
   const got = { mind: 0, voice: 0 }, here = { mind: false, voice: false };
   await new Promise((ready, not) => {
     for (const [name, worker] of [["mind", mind], ["voice", voice]]) {

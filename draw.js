@@ -1,6 +1,6 @@
 // MIT License
 // Draws Ada roughly with WebGPU, and puts down for the painter what every pixel is about.
-import { PARTS } from "./body.js?v=9060ab528d";
+import { PARTS } from "./body.js?v=84c05f6cab";
 
 export const TAN_HALF = Math.tan(0.31);
 const SKIN = 0, EYES = 1, TEETH = 2, CLOTHES = 3, HAIR = 5, GLASSES = 8;
